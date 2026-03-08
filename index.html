@@ -162,7 +162,8 @@ No need for weird app "ugh".
 ```python
 def oneEdit():
     return "Simple is better than complex."
-```</textarea>
+```
+    </textarea> 
     <div id="preview"></div>
 </div>
 
@@ -173,50 +174,67 @@ def oneEdit():
     const extraTools = document.getElementById('extraTools');
     const activeLabel = document.getElementById('active-label');
 
-    // Create a hidden "ghost" div to measure line heights accurately
-    const ghost = document.createElement('div');
-    ghost.style.visibility = 'hidden';
-    ghost.style.position = 'absolute';
-    ghost.style.whiteSpace = 'pre-wrap';
-    ghost.style.wordWrap = 'break-word';
-    ghost.style.overflowWrap = 'break-word';
-    document.body.appendChild(ghost);
-
     editor.onscroll = function() {
         lineNumbers.scrollTop = editor.scrollTop;
+
+        // const scrolledPercentage = editor.scrollTop / (editor.scrollHeight - editor.clientHeight);
+        // lineNumbers.scrollTop = scrolledPercentage * (lineNumbers.scrollHeight - lineNumbers.clientHeight);
     };
 
     editor.addEventListener('keydown', (e) => {
         if (e.key === 'Tab') {
             e.preventDefault();
+
             const start = editor.selectionStart;
             const end = editor.selectionEnd;
             const value = editor.value;
-            const tabChar = "    "; 
+            const tabChar = "    "; // 4 spaces
+
+            // Find the start of the first line and the end of the last line in the selection
             const startLine = value.lastIndexOf('\n', start - 1) + 1;
             const endLine = value.indexOf('\n', end);
             const adjustedEnd = endLine === -1 ? value.length : endLine;
+
+            // Get the text of the lines to be indented/un-indented
             const selectedText = value.substring(startLine, adjustedEnd);
             const lines = selectedText.split('\n');
+            
             let newLines;
+            let selectionOffset = 0;
 
             if (e.shiftKey) {
-                newLines = lines.map(line => line.startsWith(tabChar) ? line.substring(tabChar.length) : line);
+                // --- UN-INDENTING (Shift + Tab) ---
+                newLines = lines.map(line => {
+                    if (line.startsWith(tabChar)) {
+                        selectionOffset -= tabChar.length;
+                        return line.substring(tabChar.length);
+                    }
+                    return line;
+                });
             } else {
-                newLines = lines.map(line => tabChar + line);
+                // --- INDENTING (Tab) ---
+                // If it's a multi-line selection or we want to indent the whole line
+                newLines = lines.map(line => {
+                    selectionOffset += tabChar.length;
+                    return tabChar + line;
+                });
             }
 
+            // Apply the changes
             const replacement = newLines.join('\n');
             editor.value = value.substring(0, startLine) + replacement + value.substring(adjustedEnd);
 
+            // Refine selection: Keep the highlighted block highlighted
             if (start !== end) {
                 editor.selectionStart = startLine;
                 editor.selectionEnd = startLine + replacement.length;
             } else {
+                // For single cursor, move it relative to the change
                 const newPos = Math.max(startLine, start + (e.shiftKey ? -tabChar.length : tabChar.length));
                 editor.selectionStart = editor.selectionEnd = newPos;
             }
-            render();
+
+            if (typeof render === "function") render();
         }
     });
     
@@ -225,8 +243,6 @@ def oneEdit():
         setTheme(savedTheme);
         document.getElementById('themeSelect').value = savedTheme;
         render();
-        // Resize observer to handle window resizing
-        new ResizeObserver(() => updateLineNumbers()).observe(editor);
     }
 
     function setTheme(theme) {
@@ -239,6 +255,7 @@ def oneEdit():
     function toggleView() {
         const currentView = document.body.getAttribute('data-view');
         const nextView = currentView === 'preview' ? 'edit' : 'preview';
+        
         document.body.setAttribute('data-view', nextView);
         activeLabel.innerText = nextView.toUpperCase();
         
@@ -251,48 +268,25 @@ def oneEdit():
             editor.style.display = 'block';
             lineNumbers.style.display = 'block';
             preview.style.display = 'none';
-            updateLineNumbers();
         }
-    }
-
-    function updateLineNumbers() {
-        const text = editor.value;
-        const lines = text.split('\n');
-        
-        // Sync ghost style with editor for accurate measurement
-        const style = window.getComputedStyle(editor);
-        ghost.style.width = editor.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight) + 'px';
-        ghost.style.font = style.font;
-        ghost.style.lineHeight = style.lineHeight;
-        ghost.style.padding = style.padding;
-
-        lineNumbers.innerHTML = '';
-        
-        lines.forEach((line, index) => {
-            const lineElem = document.createElement('div');
-            lineElem.textContent = index + 1;
-            
-            // Measure how tall this specific line is in the textarea
-            ghost.textContent = line || ' '; // space for empty lines
-            const height = ghost.getBoundingClientRect().height;
-            
-            lineElem.style.height = height + 'px';
-            lineNumbers.appendChild(lineElem);
-        });
     }
 
     function render() {
         const mode = document.getElementById('modeSelect').value;
-        updateLineNumbers();
+        const lines = editor.value.split('\n').length;
+        lineNumbers.innerHTML = Array.from({length: lines}, (_, i) => i + 1).join('<br>');
 
         if (mode === 'markdown') {
+            // Parse Markdown
             preview.innerHTML = marked.parse(editor.value);
+            // Trigger Prism highlighting on the new HTML
             Prism.highlightAllUnder(preview);
         } else {
             preview.innerHTML = `<pre style="white-space: pre-wrap">${editor.value}</pre>`;
         }
     }
 
+    // Standard Actions
     function undo() { document.execCommand('undo'); render(); }
     function redo() { document.execCommand('redo'); render(); }
     
@@ -318,20 +312,32 @@ def oneEdit():
     async function handleAction(type) {
         let start = editor.selectionStart;
         let end = editor.selectionEnd;
+
+        // If no text is selected, target the entire content
         if (start === end && (type === 'copy' || type === 'cut')) {
-            start = 0; end = editor.value.length;
+            start = 0;
+            end = editor.value.length;
         }
-        if (type === 'copy') await navigator.clipboard.writeText(editor.value.substring(start, end));
+
+        if (type === 'copy') {
+            await navigator.clipboard.writeText(editor.value.substring(start, end));
+        }
+
         if (type === 'cut') {
             await navigator.clipboard.writeText(editor.value.substring(start, end));
             editor.value = editor.value.substring(0, start) + editor.value.substring(end);
+            // Optional: Reset cursor to the start after cutting everything
             editor.selectionStart = editor.selectionEnd = start;
         }
+
         if (type === 'paste') {
             const text = await navigator.clipboard.readText();
             editor.value = editor.value.substring(0, start) + text + editor.value.substring(end);
-            editor.selectionStart = editor.selectionEnd = start + text.length;
+            // Optional: Move cursor to the end of the pasted text
+            const newCursorPos = start + text.length;
+            editor.selectionStart = editor.selectionEnd = newCursorPos;
         }
+
         render();
     }
 
