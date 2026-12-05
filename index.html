@@ -4,50 +4,81 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>OneEdit | Quick Txt</title>
-    
+
     <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-python.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-javascript.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-css.min.js"></script>
-    
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+
     <link href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css" rel="stylesheet" />
 
     <style>
         :root { --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
 
         /* Themes */
-        :root[data-theme="dark"] { --bg: #0a0f14; --panel: #121922; --text: #e4e4e4; --accent: #0059ff; --border: #30363d; --toggle-bg: #21262d; }
-        :root[data-theme="light"] { --bg: #ffffff; --panel: #f6f8fa; --text: #24292f; --accent: #0969da; --border: #d0d7de; --toggle-bg: #dee2e6; }
-        :root[data-theme="midnight"] { --bg: #000000; --panel: #1a1a1a; --text: #b1bed3; --accent: #0c0018; --border: #333333; --toggle-bg: #2d2d2d; }
-        :root[data-theme="night"] { --bg: #131414; --panel: #1a1a1a; --text: #ffc343; --accent: #a04000; --border: #333333; --toggle-bg: #2d2d2d; }
+        :root[data-theme="dark"] { --bg: #0a0f14; --panel: #121922; --text: #e4e4e4; --gutter-text: #7d8590; --accent: #0059ff; --border: #30363d; --toggle-bg: #21262d; }
+        :root[data-theme="light"] { --bg: #ffffff; --panel: #f6f8fa; --text: #24292f; --gutter-text: #6e7781; --accent: #0969da; --border: #d0d7de; --toggle-bg: #dee2e6; }
+        :root[data-theme="midnight"] { --bg: #000000; --panel: #1a1a1a; --text: #b1bed3; --gutter-text: #6e7681; --accent: #0c0018; --border: #333333; --toggle-bg: #2d2d2d; }
+        :root[data-theme="night"] { --bg: #131414; --panel: #1a1a1a; --text: #ffc343; --gutter-text: #9e7b32; --accent: #a04000; --border: #333333; --toggle-bg: #2d2d2d; }
 
-        :root[data-theme="moon"] { --bg: #1f2527; --panel: #2f3435; --text: #fff7cb; --accent: #6b98ad; --border: #34484b; --toggle-bg: #282e33; }
-        :root[data-theme="dusk"] { --bg: #000136; --panel: #190072; --text: #ffc013; --accent: #cc00ff; --border: #2b00a0; --toggle-bg: #0d0025; }
-        :root[data-theme="might"] { --bg: #1a0c4d; --panel: #2a0763; --text: #8affce; --accent: #2f0f69; --border: #42006e; --toggle-bg: #280049; }
+        :root[data-theme="moon"] { --bg: #1f2527; --panel: #2f3435; --text: #fff7cb; --gutter-text: #64748b; --accent: #6b98ad; --border: #34484b; --toggle-bg: #282e33; }
+        :root[data-theme="dusk"] { --bg: #000136; --panel: #190072; --text: #ffc013; --gutter-text: #ae27a9; --accent: #cc00ff; --border: #2b00a0; --toggle-bg: #0d0025; }
+        :root[data-theme="might"] { --bg: #1a0c4d; --panel: #2a0763; --text: #8affce; --gutter-text: #1111ba; --accent: #2f0f69; --border: #42006e; --toggle-bg: #280049; }
+        :root[data-theme="deotha"] { --bg: #18207c; --panel: #123f82; --text: #ffb58a; --gutter-text: #5d5dff; --accent: #e76800; --border: #6e3e00; --toggle-bg: #984500; }
 
-        :root[data-theme="forest"] { --bg: #1b1f1c; --panel: #2d332e; --text: #e1efe1; --accent: #81c784; --border: #3e473f; --toggle-bg: #3a423b; }
-        :root[data-theme="sepia"] { --bg: #f4ecd8; --panel: #e4d5b7; --text: #5b4636; --accent: #a0522d; --border: #d3c2a3; --toggle-bg: #dccdb0; }
+        :root[data-theme="forest"] { --bg: #1b1f1c; --panel: #2d332e; --text: #e1efe1; --gutter-text: #8fa68f; --accent: #81c784; --border: #3e473f; --toggle-bg: #3a423b; }
+        :root[data-theme="sepia"] { --bg: #f4ecd8; --panel: #e4d5b7; --text: #5b4636; --gutter-text: #8c7058; --accent: #a0522d; --border: #d3c2a3; --toggle-bg: #dccdb0; }
 
-        body { 
-            margin: 0; font-family: 'Inter', sans-serif; background: var(--bg); color: var(--text); 
-            height: 100vh; display: flex; flex-direction: column; overflow: hidden;
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            font-family: 'Inter', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        /* --- Brand Logo --- */
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 800;
+            font-size: 15px;
+            letter-spacing: 0.3px;
+            user-select: none;
+            white-space: nowrap;
+        }
+        .brand-logo {
+            width: 24px;
+            height: 24px;
+            object-fit: contain;
+            display: block;
         }
 
         /* --- Toolbar --- */
         .toolbar { display: flex; flex-direction: column; background: var(--panel); z-index: 1000; }
-        .tool-row { display: flex; align-items: center; gap: 12px; padding: 10px 15px; }
+        .tool-row { display: flex; align-items: center; gap: 10px; padding: 10px 15px; }
         .extra-tools { display: none; border-top: 1px solid var(--border); padding: 8px 15px; }
-        .extra-tools.active { display: flex; flex-wrap: wrap; gap: 8px; }
+        .extra-tools.active { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 
         @media (max-width: 768px) {
             .toolbar { position: fixed; bottom: 0; left: 0; right: 0; border-top: 1px solid var(--border); }
-            .workspace { margin-bottom: 70px; }
+            .workspace-wrap { margin-bottom: 62px; }
+            .brand span { display: none; }
         }
         @media (min-width: 769px) {
-            .toolbar { border-bottom: 1px solid var(--border); flex-direction: row; justify-content: space-between; }
-            .extra-tools { display: flex !important; border: none !important; }
+            .toolbar { border-bottom: 1px solid var(--border); flex-direction: row; justify-content: space-between; align-items: center; }
+            .extra-tools { display: flex !important; border: none !important; flex-wrap: wrap; align-items: center; }
             #minimizer { display: none; }
+            .desktop-hide-clipboard { display: none; }
         }
 
         /* --- Internal Text Toggle --- */
@@ -55,7 +86,7 @@
             position: relative; width: 140px; height: 36px;
             background: var(--toggle-bg); border-radius: 18px;
             cursor: pointer; border: 1px solid var(--border);
-            user-select: none; overflow: hidden;
+            user-select: none; overflow: hidden; flex-shrink: 0;
         }
         .toggle-labels {
             position: absolute; width: 100%; height: 100%;
@@ -73,39 +104,339 @@
         .thumb-text {
             color: #fff; font-size: 10px; font-weight: 800; letter-spacing: 1px;
         }
-        
-        /* State Handling */
+
         body[data-view="preview"] .toggle-thumb { transform: translateX(0); }
         body[data-view="edit"] .toggle-thumb { transform: translateX(64px); }
 
-        /* --- Workspace --- */
-        .workspace { flex: 1; display: flex; overflow: hidden; }
-        #editor, #preview { flex: 1; padding: 30px 10px; overflow-y: auto; font-size: 16px; line-height: 1.6; border: none; outline: none; background: transparent; color: inherit; }
-        #editor { font-family: 'Fira Code', monospace; resize: none; display: none; }
-        #line-numbers {
-            width: 50px; background: var(--panel); color: var(--gutter-text);
-            text-align: center; padding: 30px 0; font-family: 'Fira Code', monospace; 
-            font-size: 16px; line-height: 1.6; user-select: none; border-right: 1px solid var(--border); overflow-y: auto; 
-
-            &::-webkit-scrollbar {
-                display: none;
-            }
-
-            /* 2. For Firefox */
-            scrollbar-width: none;
-
-            /* 3. For Internet Explorer and Edge (Legacy) */
-            -ms-overflow-style: none;
+        /* --- Tabs Bar --- */
+        .tabs-bar {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            padding: 6px 12px 0;
+            background: var(--panel);
+            border-bottom: 1px solid var(--border);
+            overflow-x: auto;
+            scrollbar-width: thin;
+            scrollbar-width: none; /* Firefox */
+            -ms-overflow-style: none; /* Legacy Edge */
         }
+
+        .tabs-bar::-webkit-scrollbar {
+            display: none; /* Chrome, Safari, Edge */
+        }
+
+        .tab-item {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 7px 12px;
+            background: var(--bg);
+            color: var(--gutter-text);
+            border: 1px solid var(--border);
+            border-bottom: none;
+            border-radius: 8px 8px 0 0;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            white-space: nowrap;
+            user-select: none;
+            transition: background 0.15s ease, color 0.15s ease;
+        }
+        .tab-item.active {
+            background: var(--toggle-bg);
+            color: var(--text);
+            position: relative;
+        }
+        .tab-item.active::after {
+            content: "";
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: -1px;
+            height: 2px;
+            background: var(--accent);
+        }
+        .tab-close {
+            background: transparent;
+            border: none;
+            color: inherit;
+            padding: 0 3px;
+            font-size: 13px;
+            line-height: 1;
+            border-radius: 4px;
+            opacity: 0.7;
+        }
+        .tab-close:hover {
+            opacity: 1;
+            background: rgba(125, 125, 125, 0.2);
+        }
+        .tab-add {
+            padding: 6px 10px;
+            border-radius: 8px 8px 0 0;
+            border-bottom: none;
+            font-size: 13px;
+            min-width: 90px;
+        }
+
+        /* --- Find & Replace Bar (Ctrl+F) --- */
+        .find-bar {
+            display: none;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+            padding: 8px 15px;
+            background: var(--panel);
+            border-bottom: 1px solid var(--border);
+            z-index: 900;
+        }
+        .find-bar.open { display: flex; }
+        .find-input {
+            background: var(--bg);
+            color: var(--text);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 6px 10px;
+            font-size: 13px;
+            font-family: 'Fira Code', monospace;
+            outline: none;
+            min-width: 170px;
+        }
+        .find-input:focus { border-color: var(--accent); }
+        .find-meta {
+            font-size: 12px;
+            color: var(--gutter-text);
+            min-width: 72px;
+            text-align: center;
+            user-select: none;
+        }
+        .find-check {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 12px;
+            color: var(--text);
+            cursor: pointer;
+            user-select: none;
+        }
+
+        /* --- Workspace & Wrapped Line Numbers --- */
+        .workspace-wrap {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            min-height: 0;
+            overflow: hidden;
+        }
+        .workspace {
+            flex: 1;
+            display: flex;
+            min-height: 0;
+            overflow: hidden;
+            position: relative;
+        }
+
+        #line-numbers {
+            width: calc(1rem + 12px);
+            flex-shrink: 0;
+            background: var(--panel);
+            color: var(--gutter-text);
+            padding: 30px 6px 30px 6px;
+            font-family: 'Fira Code', monospace;
+            font-size: 16px;
+            line-height: 1.6;
+            text-align: right;
+            user-select: none;
+            border-right: 1px solid var(--border);
+            overflow: hidden;
+        }
+        .line-num-slot {
+            display: flex;
+            align-items: flex-start;
+            justify-content: flex-end;
+            white-space: nowrap;
+        }
+
+        #editor, #preview, #line-measure {
+            font-size: 16px;
+            line-height: 1.6;
+            padding: 30px 18px;
+        }
+
+        #editor {
+            flex: 1;
+            overflow-y: auto;
+            overflow-x: hidden;
+            white-space: pre-wrap;
+            overflow-wrap: break-word;
+            word-break: break-word;
+            font-family: 'Fira Code', monospace;
+            resize: none;
+            display: none;
+            border: none;
+            outline: none;
+            background: transparent;
+            color: inherit;
+        }
+
+        /* Hidden mirror used strictly to measure exact wrapped height of each logical line */
+        #line-measure {
+            position: fixed;
+            top: -9999px;
+            left: -9999px;
+            visibility: hidden;
+            pointer-events: none;
+            overflow-y: auto;
+            overflow-x: hidden;
+            white-space: pre-wrap;
+            overflow-wrap: break-word;
+            word-break: break-word;
+            font-family: 'Fira Code', monospace;
+            border: none;
+        }
+        .measure-line {
+            white-space: pre-wrap;
+            overflow-wrap: break-word;
+            word-break: break-word;
+        }
+
+        #preview {
+            flex: 1;
+            overflow-y: auto;
+            border: none;
+            outline: none;
+            background: transparent;
+            color: inherit;
+        }
+
         /* Preview specific styles */
         #preview code { font-family: 'Fira Code', monospace; background: rgba(125,125,125,0.1); padding: 2px 4px; border-radius: 4px; }
         #preview pre code { background: transparent; padding: 0; }
+        #preview mark.find-highlight {
+            background: rgba(255, 195, 67, 0.35);
+            color: inherit;
+            border-radius: 2px;
+            padding: 0 1px;
+        }
+        #preview mark.find-highlight.current {
+            background: var(--accent);
+            color: #fff;
+        }
 
         button, select {
             background: var(--bg); color: var(--text); border: 1px solid var(--border);
             padding: 8px 14px; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer;
         }
+        button:hover, select:hover { border-color: var(--accent); }
         .primary { background: var(--accent); color: #fff; border: none; }
+
+        @media print {
+            .toolbar, .tabs-bar, .find-bar, #line-numbers, #editor { display: none !important; }
+            body, .workspace-wrap, .workspace, #preview {
+                height: auto !important;
+                overflow: visible !important;
+                background: #fff !important;
+                color: #000 !important;
+            }
+        }
+
+        /* New-element classes only (no edits to existing rules above) */
+        .tab-rename-input {
+            background: var(--bg);
+            color: var(--text);
+            border: 1px solid var(--accent);
+            border-radius: 4px;
+            padding: 2px 6px;
+            font-size: 12px;
+            font-weight: 600;
+            font-family: inherit;
+            outline: none;
+            width: 120px;
+        }
+        .download-choice-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.55);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 2000;
+            padding: 16px;
+        }
+        .download-choice-backdrop.open {
+            display: flex;
+        }
+        .download-choice-modal {
+            background: var(--panel);
+            color: var(--text);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 18px 20px;
+            max-width: 400px;
+            width: 100%;
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+        }
+        .download-choice-title {
+            margin: 0 0 6px;
+            font-size: 15px;
+            font-weight: 700;
+        }
+        .download-choice-desc {
+            margin: 0 0 12px;
+            font-size: 13px;
+            color: var(--gutter-text);
+            line-height: 1.45;
+        }
+        .download-scope-row {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+        .download-scope-btn {
+            flex: 1;
+            padding: 7px 10px;
+            font-size: 12px;
+        }
+        .download-scope-btn.active {
+            background: var(--accent);
+            color: #fff;
+            border-color: var(--accent);
+        }
+        .download-meta-box {
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 10px 12px;
+            margin-bottom: 12px;
+            font-size: 12px;
+            line-height: 1.5;
+        }
+        .download-rename-label {
+            display: block;
+            font-size: 12px;
+            font-weight: 600;
+            margin-bottom: 6px;
+        }
+        .download-rename-input {
+            width: 100%;
+            background: var(--bg);
+            color: var(--text);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 7px 10px;
+            font-size: 13px;
+            font-family: 'Fira Code', monospace;
+            outline: none;
+            margin-bottom: 12px;
+        }
+        .download-rename-input:focus {
+            border-color: var(--accent);
+        }
+        .download-choice-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 8px;
+        }
     </style>
 </head>
 <body data-view="preview" data-theme="dark">
@@ -113,7 +444,12 @@
 <div class="toolbar">
     <div class="tool-row">
         <button id="minimizer" onclick="toggleMenu()">☰</button>
-        
+
+        <div class="brand" title="OneEdit">
+            <img src="logo.svg" alt="OneEdit Logo" class="brand-logo" onerror="this.style.display='none'">
+            <span>OneEdit</span>
+        </div>
+
         <div class="toggle-switch" onclick="toggleView()">
             <div class="toggle-labels">
                 <span>PREV</span>
@@ -128,13 +464,15 @@
     </div>
 
     <div class="tool-row extra-tools" id="extraTools">
-
         <button class="primary" onclick="saveFile()">Save</button>
-        <select id="modeSelect" onchange="render()">
+        <button onclick="downloadPreviewPDF()" title="Download Markdown preview as PDF">Download PDF</button>
+        <button onclick="openFindBar(false)" title="Find & Replace (Ctrl+F)">Find / Replace</button>
+
+        <select id="modeSelect" onchange="onModeChange()">
             <option value="markdown">Markdown</option>
             <option value="text">Text Only</option>
         </select>
-        
+
         <select id="themeSelect" onchange="setTheme(this.value)">
             <option value="dark">Dark</option>
             <option value="midnight">Midnight</option>
@@ -142,44 +480,659 @@
             <option value="moon">Moon</option>
             <option value="dusk">Dusk</option>
             <option value="might">Might</option>
+            <option value="deotha">Deotha</option>
             <option value="forest">Forest</option>
             <option value="sepia">Sepia</option>
             <option value="light">Light</option>
         </select>
-        <button onclick="handleAction('cut')">Cut</button>
-        <button onclick="handleAction('copy')">Copy</button>
-        <button onclick="handleAction('paste')">Paste</button>
+        <button class="desktop-hide-clipboard" onclick="handleAction('cut')">Cut</button>
+        <button class="desktop-hide-clipboard" onclick="handleAction('copy')">Copy</button>
+        <button class="desktop-hide-clipboard" onclick="handleAction('paste')">Paste</button>
         <button onclick="uploadFile()">Upload</button>
     </div>
 </div>
 
-<div class="workspace">
-    <div id="line-numbers" style="display:none">1</div>
-    <textarea id="editor" spellcheck="false" oninput="render()" ># OneEdit
-## Activate your text mind fast
-No need for weird app "ugh".
+<div class="tabs-bar" id="tabsBar" role="tablist" aria-label="Text tabs"></div>
 
-```python
-def oneEdit():
-    return "Simple is better than complex."
-```
-    </textarea> 
-    <div id="preview"></div>
+<div class="find-bar" id="findBar" role="region" aria-label="Find and Replace">
+    <input type="text" id="findInput" class="find-input" placeholder="Find..." oninput="updateSearchMatches(true)" onkeydown="handleFindKeydown(event)">
+    <input type="text" id="replaceInput" class="find-input" placeholder="Replace with..." onkeydown="handleReplaceKeydown(event)">
+    <span class="find-meta" id="findCount">0 / 0</span>
+    <button onclick="findPrev()" title="Previous match (Shift+Enter)">Prev</button>
+    <button onclick="findNext()" title="Next match (Enter)">Next</button>
+    <button onclick="replaceCurrentMatch()">Replace</button>
+    <button class="primary" onclick="replaceAllMatches()">Replace All</button>
+    <label class="find-check">
+        <input type="checkbox" id="matchCaseCheck" onchange="updateSearchMatches(true)">
+        Match case
+    </label>
+    <button onclick="closeFindBar()" title="Close (Esc)">✕</button>
+</div>
+
+<div class="download-choice-backdrop" id="downloadChoiceModal" role="dialog" aria-modal="true" aria-labelledby="downloadChoiceTitle">
+    <div class="download-choice-modal">
+        <h3 class="download-choice-title" id="downloadChoiceTitle">Download File</h3>
+        <p class="download-choice-desc">Choose what to download, rename the file if needed, and review the file name and type.</p>
+        <div class="download-scope-row" id="downloadScopeRow">
+            <button type="button" class="download-scope-btn active" id="scopeSingleBtn" onclick="setDownloadScope('single')">Current Tab</button>
+            <button type="button" class="download-scope-btn" id="scopeZipBtn" onclick="setDownloadScope('zip')">All Tabs (.ZIP)</button>
+        </div>
+        <label class="download-rename-label" for="downloadRenameInput">File Name</label>
+        <input type="text" id="downloadRenameInput" class="download-rename-input" oninput="updateDownloadPreviewMeta()" onkeydown="handleDownloadModalKeydown(event)">
+        <div class="download-meta-box" id="downloadMetaPreview"></div>
+        <div class="download-choice-actions">
+            <button type="button" onclick="closeDownloadChoice()">Cancel</button>
+            <button class="primary" type="button" onclick="confirmDownloadChoice()">Download</button>
+        </div>
+    </div>
+</div>
+
+<div class="workspace-wrap">
+    <div class="workspace">
+        <div id="line-numbers" style="display:none">1</div>
+        <textarea id="editor" spellcheck="false" oninput="onEditorInput()"></textarea>
+        <div id="line-measure" aria-hidden="true"></div>
+        <div id="preview"></div>
+    </div>
 </div>
 
 <script>
+    const STORAGE_TABS_KEY = 'txtedit-tabs-v1';
+    const STORAGE_ACTIVE_TAB_KEY = 'txtedit-active-tab-v1';
+    const STORAGE_THEME_KEY = 'one-theme';
+
+    const DEFAULT_CONTENT = `# OneEdit
+## Activate your text mind fast
+No need for weird app "ugh".
+
+\`\`\`python
+def oneEdit():
+    return "Simple is better than complex."
+\`\`\``;
+
     const editor = document.getElementById('editor');
     const lineNumbers = document.getElementById('line-numbers');
+    const lineMeasure = document.getElementById('line-measure');
     const preview = document.getElementById('preview');
     const extraTools = document.getElementById('extraTools');
     const activeLabel = document.getElementById('active-label');
+    const tabsBar = document.getElementById('tabsBar');
+    const findBar = document.getElementById('findBar');
+    const findInput = document.getElementById('findInput');
+    const replaceInput = document.getElementById('replaceInput');
+    const findCount = document.getElementById('findCount');
+    const matchCaseCheck = document.getElementById('matchCaseCheck');
+    const downloadChoiceModal = document.getElementById('downloadChoiceModal');
+    const downloadScopeRow = document.getElementById('downloadScopeRow');
+    const scopeSingleBtn = document.getElementById('scopeSingleBtn');
+    const scopeZipBtn = document.getElementById('scopeZipBtn');
+    const downloadRenameInput = document.getElementById('downloadRenameInput');
+    const downloadMetaPreview = document.getElementById('downloadMetaPreview');
 
-    editor.onscroll = function() {
+    let tabs = [];
+    let activeTabId = null;
+    let editingTabId = null;
+    let downloadScope = 'single';
+    let searchMatches = [];
+    let currentMatchIndex = -1;
+
+    function createTab(title, content = '', mode = 'markdown') {
+        return {
+            id: 'tab_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
+            title: title || 'Untitled',
+            content,
+            mode
+        };
+    }
+
+    function deriveTabTitle(tab, index) {
+        if (tab.customTitle) return tab.customTitle;
+        const firstLine = (tab.content || '')
+            .split('\n')
+            .map(l => l.replace(/^#+\s*/, '').trim())
+            .find(Boolean);
+        if (!firstLine) return `Note ${index + 1}`;
+        return firstLine.length > 22 ? firstLine.slice(0, 22) + '…' : firstLine;
+    }
+
+    function sanitizeFilename(name, fallback = 'note') {
+        const cleaned = (name || '')
+            .replace(/[\\/:*?"<>|]+/g, '_')
+            .trim();
+        return cleaned || fallback;
+    }
+
+    function persistTabs() {
+        try {
+            localStorage.setItem(STORAGE_TABS_KEY, JSON.stringify(tabs));
+            localStorage.setItem(STORAGE_ACTIVE_TAB_KEY, activeTabId || '');
+        } catch (_) {}
+    }
+
+    function loadTabs() {
+        try {
+            const raw = localStorage.getItem(STORAGE_TABS_KEY);
+            const savedActive = localStorage.getItem(STORAGE_ACTIVE_TAB_KEY);
+            if (raw) {
+                const parsed = JSON.parse(raw);
+                if (Array.isArray(parsed) && parsed.length > 0) {
+                    tabs = parsed;
+                    activeTabId = tabs.some(t => t.id === savedActive) ? savedActive : tabs[0].id;
+                    return;
+                }
+            }
+        } catch (_) {}
+
+        const initialTab = createTab('OneEdit', DEFAULT_CONTENT, 'markdown');
+        tabs = [initialTab];
+        activeTabId = initialTab.id;
+    }
+
+    function getActiveTab() {
+        return tabs.find(t => t.id === activeTabId) || tabs[0];
+    }
+
+    function renderTabs() {
+        tabsBar.innerHTML = '';
+        tabs.forEach((tab, index) => {
+            const btn = document.createElement('div');
+            btn.className = 'tab-item' + (tab.id === activeTabId ? ' active' : '');
+            btn.setAttribute('role', 'tab');
+            btn.setAttribute('aria-selected', tab.id === activeTabId ? 'true' : 'false');
+            btn.title = 'Click to switch • Double-click title to rename';
+            btn.onclick = () => {
+                if (editingTabId === tab.id) return;
+                switchTab(tab.id);
+            };
+
+            const currentName = deriveTabTitle(tab, index);
+
+            if (editingTabId === tab.id) {
+                const input = document.createElement('input');
+                input.type = 'text';
+                input.className = 'tab-rename-input';
+                input.value = currentName;
+                input.onclick = (e) => e.stopPropagation();
+                input.ondblclick = (e) => e.stopPropagation();
+
+                let committed = false;
+                const commit = (save) => {
+                    if (committed) return;
+                    committed = true;
+                    if (save && input.value.trim()) {
+                        tab.customTitle = input.value.trim();
+                        persistTabs();
+                    }
+                    editingTabId = null;
+                    renderTabs();
+                };
+
+                input.onkeydown = (e) => {
+                    if (e.key === 'Enter') {
+                        e.preventDefault();
+                        commit(true);
+                    } else if (e.key === 'Escape') {
+                        e.preventDefault();
+                        commit(false);
+                    }
+                };
+                input.onblur = () => commit(true);
+
+                btn.appendChild(input);
+                requestAnimationFrame(() => {
+                    input.focus();
+                    input.select();
+                });
+            } else {
+                const label = document.createElement('span');
+                label.textContent = currentName;
+                label.ondblclick = (e) => {
+                    e.stopPropagation();
+                    editingTabId = tab.id;
+                    renderTabs();
+                };
+                btn.appendChild(label);
+            }
+
+            if (tabs.length > 1) {
+                const closeBtn = document.createElement('button');
+                closeBtn.className = 'tab-close';
+                closeBtn.type = 'button';
+                closeBtn.title = 'Close tab';
+                closeBtn.textContent = '×';
+                closeBtn.onclick = (e) => {
+                    e.stopPropagation();
+                    closeTab(tab.id);
+                };
+                btn.appendChild(closeBtn);
+            }
+
+            tabsBar.appendChild(btn);
+        });
+
+        const addBtn = document.createElement('button');
+        addBtn.className = 'tab-add';
+        addBtn.type = 'button';
+        addBtn.title = 'New tab';
+        addBtn.textContent = '+ New Tab';
+        addBtn.onclick = addNewTab;
+        tabsBar.appendChild(addBtn);
+    }
+
+    function addNewTab() {
+        const newTab = createTab(`Note ${tabs.length + 1}`, '', document.getElementById('modeSelect').value);
+        tabs.push(newTab);
+        activeTabId = newTab.id;
+        editingTabId = null;
+        syncEditorFromActiveTab();
+        persistTabs();
+        render();
+        if (document.body.getAttribute('data-view') === 'edit') {
+            editor.focus();
+        }
+    }
+
+    function switchTab(tabId) {
+        if (tabId === activeTabId) return;
+        const current = getActiveTab();
+        if (current) {
+            current.content = editor.value;
+            current.mode = document.getElementById('modeSelect').value;
+        }
+        activeTabId = tabId;
+        editingTabId = null;
+        syncEditorFromActiveTab();
+        persistTabs();
+        render();
+    }
+
+    function closeTab(tabId) {
+        if (tabs.length <= 1) return;
+        const idx = tabs.findIndex(t => t.id === tabId);
+        if (idx === -1) return;
+        tabs.splice(idx, 1);
+        if (editingTabId === tabId) editingTabId = null;
+        if (activeTabId === tabId) {
+            const nextTab = tabs[Math.max(0, idx - 1)];
+            activeTabId = nextTab.id;
+            syncEditorFromActiveTab();
+        }
+        persistTabs();
+        render();
+    }
+
+    function syncEditorFromActiveTab() {
+        const tab = getActiveTab();
+        if (!tab) return;
+        editor.value = tab.content || '';
+        document.getElementById('modeSelect').value = tab.mode || 'markdown';
+    }
+
+    function onModeChange() {
+        const tab = getActiveTab();
+        if (tab) {
+            tab.mode = document.getElementById('modeSelect').value;
+            persistTabs();
+        }
+        render();
+    }
+
+    function onEditorInput() {
+        const tab = getActiveTab();
+        if (tab) {
+            tab.content = editor.value;
+            persistTabs();
+            renderTabs();
+        }
+        render();
+    }
+
+    /* --- Digit-Stepped & Wrapped Line Number Calculation --- */
+    function updateGutterWidth(totalLines) {
+        const digits = Math.max(1, String(totalLines).length);
+        // Width changes only when digit count grows/shrinks (1 digit -> 1rem + pad, 2 digits -> 2rem + pad, etc.)
+        const remWidth = Math.max(1, digits);
+        lineNumbers.style.width = `calc(${remWidth/2}rem + 12px)`;
+    }
+
+    function syncLineNumbers() {
+        if (document.body.getAttribute('data-view') !== 'edit') return;
+
+        const lines = editor.value.split('\n');
+        updateGutterWidth(lines.length);
+
+        const editorStyle = window.getComputedStyle(editor);
+        lineMeasure.style.width = editor.clientWidth + 'px';
+        lineMeasure.style.paddingLeft = editorStyle.paddingLeft;
+        lineMeasure.style.paddingRight = editorStyle.paddingRight;
+        lineMeasure.style.paddingTop = editorStyle.paddingTop;
+        lineMeasure.style.paddingBottom = editorStyle.paddingBottom;
+        lineMeasure.style.fontSize = editorStyle.fontSize;
+        lineMeasure.style.lineHeight = editorStyle.lineHeight;
+        lineMeasure.style.fontFamily = editorStyle.fontFamily;
+
+        lineNumbers.style.paddingTop = editorStyle.paddingTop;
+        lineNumbers.style.paddingBottom = editorStyle.paddingBottom;
+        lineNumbers.style.fontSize = editorStyle.fontSize;
+        lineNumbers.style.lineHeight = editorStyle.lineHeight;
+        lineNumbers.style.fontFamily = editorStyle.fontFamily;
+
+        lineMeasure.innerHTML = '';
+
+        const measureDivs = lines.map((lineText) => {
+            const div = document.createElement('div');
+            div.className = 'measure-line';
+            div.textContent = lineText.length > 0 ? lineText : ' ';
+            lineMeasure.appendChild(div);
+            return div;
+        });
+
+        const frag = document.createDocumentFragment();
+        measureDivs.forEach((div, idx) => {
+            const slot = document.createElement('div');
+            slot.className = 'line-num-slot';
+            const height = Math.max(div.getBoundingClientRect().height, parseFloat(editorStyle.lineHeight) || 25.6);
+            slot.style.height = height + 'px';
+            slot.textContent = String(idx + 1);
+            frag.appendChild(slot);
+        });
+
+        lineNumbers.innerHTML = '';
+        lineNumbers.appendChild(frag);
         lineNumbers.scrollTop = editor.scrollTop;
+    }
 
-        // const scrolledPercentage = editor.scrollTop / (editor.scrollHeight - editor.clientHeight);
-        // lineNumbers.scrollTop = scrolledPercentage * (lineNumbers.scrollHeight - lineNumbers.clientHeight);
+    editor.onscroll = function () {
+        lineNumbers.scrollTop = editor.scrollTop;
     };
+
+    window.addEventListener('resize', () => {
+        syncLineNumbers();
+    });
+
+    /* --- Find & Replace (Ctrl+F / Cmd+F) --- */
+    function openFindBar(focusReplace = false) {
+        findBar.classList.add('open');
+        updateSearchMatches(true);
+        if (focusReplace) {
+            replaceInput.focus();
+            replaceInput.select();
+        } else {
+            findInput.focus();
+            findInput.select();
+        }
+    }
+
+    function closeFindBar() {
+        findBar.classList.remove('open');
+        searchMatches = [];
+        currentMatchIndex = -1;
+        findCount.textContent = '0 / 0';
+        render();
+    }
+
+    function getMatchRegex(query, global = true) {
+        if (!query) return null;
+        const escaped = query.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        const flags = (global ? 'g' : '') + (matchCaseCheck.checked ? '' : 'i');
+        return new RegExp(escaped, flags);
+    }
+
+    function updateSearchMatches(jumpToNearest = false) {
+        const query = findInput.value;
+        searchMatches = [];
+        if (!query) {
+            currentMatchIndex = -1;
+            findCount.textContent = '0 / 0';
+            render();
+            return;
+        }
+
+        const regex = getMatchRegex(query, true);
+        let match;
+        while ((match = regex.exec(editor.value)) !== null) {
+            searchMatches.push({ start: match.index, end: match.index + match[0].length });
+            if (match[0].length === 0) regex.lastIndex++;
+        }
+
+        if (searchMatches.length === 0) {
+            currentMatchIndex = -1;
+            findCount.textContent = '0 / 0';
+            render();
+            return;
+        }
+
+        if (jumpToNearest) {
+            const cursor = editor.selectionStart || 0;
+            const foundIdx = searchMatches.findIndex(m => m.start >= cursor);
+            currentMatchIndex = foundIdx !== -1 ? foundIdx : 0;
+        } else if (currentMatchIndex < 0 || currentMatchIndex >= searchMatches.length) {
+            currentMatchIndex = 0;
+        }
+
+        selectMatchAt(currentMatchIndex, false);
+    }
+
+    function selectMatchAt(index, ensureEditMode = true) {
+        if (searchMatches.length === 0) return;
+        currentMatchIndex = ((index % searchMatches.length) + searchMatches.length) % searchMatches.length;
+        const m = searchMatches[currentMatchIndex];
+        findCount.textContent = `${currentMatchIndex + 1} / ${searchMatches.length}`;
+
+        if (ensureEditMode && document.body.getAttribute('data-view') !== 'edit') {
+            setView('edit');
+        }
+
+        if (document.body.getAttribute('data-view') === 'edit') {
+            editor.focus();
+            editor.setSelectionRange(m.start, m.end);
+            const linesBefore = editor.value.slice(0, m.start).split('\n').length - 1;
+            const lineHeight = parseFloat(window.getComputedStyle(editor).lineHeight) || 25.6;
+            editor.scrollTop = Math.max(0, linesBefore * lineHeight - editor.clientHeight / 3);
+            lineNumbers.scrollTop = editor.scrollTop;
+        } else {
+            render();
+            const activeMark = preview.querySelector('mark.find-highlight.current');
+            if (activeMark) {
+                activeMark.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+        }
+    }
+
+    function findNext() {
+        if (!findInput.value) return openFindBar(false);
+        if (searchMatches.length === 0) updateSearchMatches(false);
+        if (searchMatches.length > 0) selectMatchAt(currentMatchIndex + 1, false);
+    }
+
+    function findPrev() {
+        if (!findInput.value) return openFindBar(false);
+        if (searchMatches.length === 0) updateSearchMatches(false);
+        if (searchMatches.length > 0) selectMatchAt(currentMatchIndex - 1, false);
+    }
+
+    function replaceCurrentMatch() {
+        const query = findInput.value;
+        if (!query) return;
+        if (searchMatches.length === 0) updateSearchMatches(false);
+        if (searchMatches.length === 0) return;
+
+        const target = searchMatches[currentMatchIndex] || searchMatches[0];
+        const replacement = replaceInput.value;
+        const before = editor.value.slice(0, target.start);
+        const after = editor.value.slice(target.end);
+
+        editor.value = before + replacement + after;
+        const tab = getActiveTab();
+        if (tab) {
+            tab.content = editor.value;
+            persistTabs();
+            renderTabs();
+        }
+
+        const nextCursor = target.start + replacement.length;
+        updateSearchMatches(false);
+        if (searchMatches.length > 0) {
+            const nextIdx = searchMatches.findIndex(m => m.start >= nextCursor);
+            selectMatchAt(nextIdx !== -1 ? nextIdx : 0, false);
+        } else {
+            editor.setSelectionRange(nextCursor, nextCursor);
+            render();
+        }
+    }
+
+    function replaceAllMatches() {
+        const query = findInput.value;
+        if (!query) return;
+        const regex = getMatchRegex(query, true);
+        if (!regex) return;
+
+        const replacement = replaceInput.value;
+        const updated = editor.value.replace(regex, replacement);
+        if (updated === editor.value) return;
+
+        editor.value = updated;
+        const tab = getActiveTab();
+        if (tab) {
+            tab.content = editor.value;
+            persistTabs();
+            renderTabs();
+        }
+
+        updateSearchMatches(false);
+        render();
+    }
+
+    function handleFindKeydown(e) {
+        if (e.key === 'Enter') {
+            e.preventDefault();
+            if (e.shiftKey) findPrev();
+            else findNext();
+        } else if (e.key === 'Escape') {
+            closeFindBar();
+        }
+    }
+
+    function handleReplaceKeydown(e) {
+        if (e.key === 'Enter') {
+            e.preventDefault();
+            replaceCurrentMatch();
+        } else if (e.key === 'Escape') {
+            closeFindBar();
+        }
+    }
+
+    window.addEventListener('keydown', (e) => {
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'f') {
+            e.preventDefault();
+            openFindBar(false);
+        } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'h') {
+            e.preventDefault();
+            openFindBar(true);
+        } else if (e.key === 'Escape') {
+            if (downloadChoiceModal.classList.contains('open')) {
+                closeDownloadChoice();
+            } else if (findBar.classList.contains('open')) {
+                closeFindBar();
+            }
+        }
+    });
+
+    downloadChoiceModal.addEventListener('click', (e) => {
+        if (e.target === downloadChoiceModal) closeDownloadChoice();
+    });
+
+    /* --- Preview Highlighting for Search --- */
+    function highlightTextNodesInPreview(rootEl, query) {
+        const regex = getMatchRegex(query, true);
+        if (!regex) return;
+
+        const walker = document.createTreeWalker(rootEl, NodeFilter.SHOW_TEXT, {
+            acceptNode(node) {
+                if (!node.nodeValue || !node.nodeValue.trim()) return NodeFilter.FILTER_REJECT;
+                const parent = node.parentElement;
+                if (!parent || parent.tagName === 'MARK' || parent.tagName === 'SCRIPT' || parent.tagName === 'STYLE') {
+                    return NodeFilter.FILTER_REJECT;
+                }
+                return NodeFilter.FILTER_ACCEPT;
+            }
+        });
+
+        const textNodes = [];
+        let currentNode;
+        while ((currentNode = walker.nextNode())) {
+            textNodes.push(currentNode);
+        }
+
+        let markCounter = 0;
+        textNodes.forEach((node) => {
+            const text = node.nodeValue;
+            regex.lastIndex = 0;
+            if (!regex.test(text)) return;
+
+            regex.lastIndex = 0;
+            const frag = document.createDocumentFragment();
+            let lastIdx = 0;
+            let m;
+            while ((m = regex.exec(text)) !== null) {
+                if (m.index > lastIdx) {
+                    frag.appendChild(document.createTextNode(text.slice(lastIdx, m.index)));
+                }
+                const mark = document.createElement('mark');
+                mark.className = 'find-highlight' + (markCounter === currentMatchIndex ? ' current' : '');
+                mark.textContent = m[0];
+                frag.appendChild(mark);
+                markCounter++;
+                lastIdx = m.index + m[0].length;
+                if (m[0].length === 0) regex.lastIndex++;
+            }
+            if (lastIdx < text.length) {
+                frag.appendChild(document.createTextNode(text.slice(lastIdx)));
+            }
+            node.parentNode.replaceChild(frag, node);
+        });
+    }
+
+    /* --- PDF Download for Markdown Preview --- */
+    function downloadPreviewPDF() {
+        const currentView = document.body.getAttribute('data-view');
+        const wasEdit = currentView === 'edit';
+        if (wasEdit) {
+            setView('preview');
+        } else {
+            render();
+        }
+
+        const activeTab = getActiveTab();
+        const baseName = sanitizeFilename(
+            activeTab ? deriveTabTitle(activeTab, tabs.indexOf(activeTab)) : 'note',
+            'note'
+        );
+
+        if (typeof window.html2pdf === 'function') {
+            const pdfContainer = document.createElement('div');
+            pdfContainer.style.padding = '24px';
+            pdfContainer.style.color = '#111827';
+            pdfContainer.style.background = '#ffffff';
+            pdfContainer.style.fontFamily = "'Inter', sans-serif";
+            pdfContainer.style.lineHeight = '1.6';
+            pdfContainer.innerHTML = preview.innerHTML;
+
+            window.html2pdf()
+                .set({
+                    margin: 12,
+                    filename: `${baseName}.pdf`,
+                    image: { type: 'jpeg', quality: 0.98 },
+                    html2canvas: { scale: 2, useCORS: true },
+                    jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+                })
+                .from(pdfContainer)
+                .save()
+                .catch(() => window.print());
+        } else {
+            window.print();
+        }
+    }
 
     editor.addEventListener('keydown', (e) => {
         if (e.key === 'Tab') {
@@ -190,75 +1143,55 @@ def oneEdit():
             const value = editor.value;
             const tabChar = "    "; // 4 spaces
 
-            // Find the start of the first line and the end of the last line in the selection
             const startLine = value.lastIndexOf('\n', start - 1) + 1;
             const endLine = value.indexOf('\n', end);
             const adjustedEnd = endLine === -1 ? value.length : endLine;
 
-            // Get the text of the lines to be indented/un-indented
             const selectedText = value.substring(startLine, adjustedEnd);
             const lines = selectedText.split('\n');
-            
-            let newLines;
-            let selectionOffset = 0;
 
+            let newLines;
             if (e.shiftKey) {
-                // --- UN-INDENTING (Shift + Tab) ---
-                newLines = lines.map(line => {
-                    if (line.startsWith(tabChar)) {
-                        selectionOffset -= tabChar.length;
-                        return line.substring(tabChar.length);
-                    }
-                    return line;
-                });
+                newLines = lines.map(line => line.startsWith(tabChar) ? line.substring(tabChar.length) : line);
             } else {
-                // --- INDENTING (Tab) ---
-                // If it's a multi-line selection or we want to indent the whole line
-                newLines = lines.map(line => {
-                    selectionOffset += tabChar.length;
-                    return tabChar + line;
-                });
+                newLines = lines.map(line => tabChar + line);
             }
 
-            // Apply the changes
             const replacement = newLines.join('\n');
             editor.value = value.substring(0, startLine) + replacement + value.substring(adjustedEnd);
 
-            // Refine selection: Keep the highlighted block highlighted
             if (start !== end) {
                 editor.selectionStart = startLine;
                 editor.selectionEnd = startLine + replacement.length;
             } else {
-                // For single cursor, move it relative to the change
                 const newPos = Math.max(startLine, start + (e.shiftKey ? -tabChar.length : tabChar.length));
                 editor.selectionStart = editor.selectionEnd = newPos;
             }
 
-            if (typeof render === "function") render();
+            onEditorInput();
         }
     });
-    
+
     function init() {
-        const savedTheme = localStorage.getItem('one-theme') || 'dark';
+        loadTabs();
+        syncEditorFromActiveTab();
+        const savedTheme = localStorage.getItem(STORAGE_THEME_KEY) || 'dark';
         setTheme(savedTheme);
         document.getElementById('themeSelect').value = savedTheme;
-        render();
+        setView('preview');
     }
 
     function setTheme(theme) {
         document.documentElement.setAttribute('data-theme', theme);
-        localStorage.setItem('one-theme', theme);
+        localStorage.setItem(STORAGE_THEME_KEY, theme);
     }
 
     function toggleMenu() { extraTools.classList.toggle('active'); }
 
-    function toggleView() {
-        const currentView = document.body.getAttribute('data-view');
-        const nextView = currentView === 'preview' ? 'edit' : 'preview';
-        
+    function setView(nextView) {
         document.body.setAttribute('data-view', nextView);
         activeLabel.innerText = nextView.toUpperCase();
-        
+
         if (nextView === 'preview') {
             editor.style.display = 'none';
             lineNumbers.style.display = 'none';
@@ -268,42 +1201,183 @@ def oneEdit():
             editor.style.display = 'block';
             lineNumbers.style.display = 'block';
             preview.style.display = 'none';
+            render();
         }
     }
 
+    function toggleView() {
+        const currentView = document.body.getAttribute('data-view');
+        const nextView = currentView === 'preview' ? 'edit' : 'preview';
+        setView(nextView);
+    }
+
     function render() {
+        renderTabs();
         const mode = document.getElementById('modeSelect').value;
-        const lines = editor.value.split('\n').length;
-        lineNumbers.innerHTML = Array.from({length: lines}, (_, i) => i + 1).join('<br>');
+
+        if (document.body.getAttribute('data-view') === 'edit') {
+            syncLineNumbers();
+        }
 
         if (mode === 'markdown') {
-            // Parse Markdown
             preview.innerHTML = marked.parse(editor.value);
-            // Trigger Prism highlighting on the new HTML
             Prism.highlightAllUnder(preview);
         } else {
-            preview.innerHTML = `<pre style="white-space: pre-wrap">${editor.value}</pre>`;
+            preview.innerHTML = `<pre style="white-space: pre-wrap">${editor.value.replace(/</g, '&lt;').replace(/>/g, '&gt;')}</pre>`;
+        }
+
+        if (findBar.classList.contains('open') && findInput.value) {
+            highlightTextNodesInPreview(preview, findInput.value);
         }
     }
 
     // Standard Actions
-    function undo() { document.execCommand('undo'); render(); }
-    function redo() { document.execCommand('redo'); render(); }
-    
-    function saveFile() {
-        const isMarkdown = document.getElementById('modeSelect').value === 'markdown';
-        const blob = new Blob([editor.value], {type: "text/plain"});
+    function undo() { document.execCommand('undo'); onEditorInput(); }
+    function redo() { document.execCommand('redo'); onEditorInput(); }
+
+    function getDownloadDetails(scope) {
+        const tab = getActiveTab();
+        const isZip = scope === 'zip' || tabs.length <= 1 && scope === 'zip';
+        if (isZip) {
+            const rawBase = sanitizeFilename(downloadRenameInput.value, 'txtedit-tabs').replace(/\.(zip)$/i, '') || 'txtedit-tabs';
+            return {
+                isZip: true,
+                fileName: `${rawBase}.zip`,
+                fileType: 'ZIP Archive (.zip)',
+                tab,
+                content: '',
+                ext: 'zip'
+            };
+        }
+        const mode = tab ? tab.mode : document.getElementById('modeSelect').value;
+        const ext = mode === 'markdown' ? 'md' : 'txt';
+        const typeLabel = mode === 'markdown' ? 'Markdown Document (.md)' : 'Plain Text File (.txt)';
+        const defaultBase = sanitizeFilename(tab ? deriveTabTitle(tab, tabs.indexOf(tab)) : 'note', 'note');
+        const rawBase = sanitizeFilename(downloadRenameInput.value, defaultBase).replace(/\.(md|txt)$/i, '') || defaultBase;
+        return {
+            isZip: false,
+            fileName: `${rawBase}.${ext}`,
+            fileType: typeLabel,
+            tab,
+            content: tab ? (tab.content || '') : editor.value,
+            ext
+        };
+    }
+
+    function setDownloadScope(scope) {
+        downloadScope = scope;
+        scopeSingleBtn.classList.toggle('active', scope === 'single');
+        scopeZipBtn.classList.toggle('active', scope === 'zip');
+
+        const tab = getActiveTab();
+        if (scope === 'zip') {
+            downloadRenameInput.value = 'txtedit-tabs';
+        } else {
+            downloadRenameInput.value = sanitizeFilename(tab ? deriveTabTitle(tab, tabs.indexOf(tab)) : 'note', 'note');
+        }
+        updateDownloadPreviewMeta();
+    }
+
+    function updateDownloadPreviewMeta() {
+        const details = getDownloadDetails(downloadScope);
+        downloadMetaPreview.innerHTML = `
+            <div><strong>File Name:</strong> ${details.fileName.replace(/</g, '&lt;').replace(/>/g, '&gt;')}</div>
+            <div><strong>File Type:</strong> ${details.fileType}</div>
+        `;
+    }
+
+    function openDownloadChoice() {
+        const current = getActiveTab();
+        if (current) {
+            current.content = editor.value;
+            current.mode = document.getElementById('modeSelect').value;
+            persistTabs();
+        }
+        downloadScopeRow.style.display = tabs.length > 1 ? 'flex' : 'none';
+        setDownloadScope('single');
+        downloadChoiceModal.classList.add('open');
+        requestAnimationFrame(() => {
+            downloadRenameInput.focus();
+            downloadRenameInput.select();
+        });
+    }
+
+    function closeDownloadChoice() {
+        downloadChoiceModal.classList.remove('open');
+    }
+
+    function handleDownloadModalKeydown(e) {
+        if (e.key === 'Enter') {
+            e.preventDefault();
+            confirmDownloadChoice();
+        } else if (e.key === 'Escape') {
+            e.preventDefault();
+            closeDownloadChoice();
+        }
+    }
+
+    function triggerBlobDownload(blob, filename) {
+        const url = URL.createObjectURL(blob);
         const link = document.createElement('a');
-        link.href = URL.createObjectURL(blob);
-        link.download = isMarkdown ? "note.md" : "note.txt";
+        link.href = url;
+        link.download = filename;
         link.click();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    async function confirmDownloadChoice() {
+        const details = getDownloadDetails(downloadScope);
+        closeDownloadChoice();
+
+        if (!details.isZip) {
+            const blob = new Blob([details.content], { type: 'text/plain;charset=utf-8' });
+            triggerBlobDownload(blob, details.fileName);
+            return;
+        }
+
+        if (typeof window.JSZip !== 'function') {
+            tabs.forEach((tab, idx) => {
+                const ext = tab.mode === 'markdown' ? 'md' : 'txt';
+                const name = sanitizeFilename(deriveTabTitle(tab, idx), `note_${idx + 1}`);
+                const blob = new Blob([tab.content || ''], { type: 'text/plain;charset=utf-8' });
+                triggerBlobDownload(blob, `${name}.${ext}`);
+            });
+            return;
+        }
+
+        const zip = new JSZip();
+        const usedNames = new Set();
+
+        tabs.forEach((tab, idx) => {
+            const ext = tab.mode === 'markdown' ? 'md' : 'txt';
+            const base = sanitizeFilename(deriveTabTitle(tab, idx), `note_${idx + 1}`);
+            let filename = `${base}.${ext}`;
+            let counter = 2;
+            while (usedNames.has(filename.toLowerCase())) {
+                filename = `${base}_${counter}.${ext}`;
+                counter++;
+            }
+            usedNames.add(filename.toLowerCase());
+            zip.file(filename, tab.content || '');
+        });
+
+        const zipBlob = await zip.generateAsync({ type: 'blob' });
+        triggerBlobDownload(zipBlob, details.fileName);
+    }
+
+    function saveFile() {
+        openDownloadChoice();
     }
 
     function uploadFile() {
-        const input = document.createElement('input'); input.type = 'file';
+        const input = document.createElement('input');
+        input.type = 'file';
         input.onchange = e => {
             const reader = new FileReader();
-            reader.onload = event => { editor.value = event.target.result; render(); };
+            reader.onload = event => {
+                editor.value = event.target.result;
+                onEditorInput();
+            };
             reader.readAsText(e.target.files[0]);
         };
         input.click();
@@ -313,7 +1387,6 @@ def oneEdit():
         let start = editor.selectionStart;
         let end = editor.selectionEnd;
 
-        // If no text is selected, target the entire content
         if (start === end && (type === 'copy' || type === 'cut')) {
             start = 0;
             end = editor.value.length;
@@ -326,19 +1399,17 @@ def oneEdit():
         if (type === 'cut') {
             await navigator.clipboard.writeText(editor.value.substring(start, end));
             editor.value = editor.value.substring(0, start) + editor.value.substring(end);
-            // Optional: Reset cursor to the start after cutting everything
             editor.selectionStart = editor.selectionEnd = start;
         }
 
         if (type === 'paste') {
             const text = await navigator.clipboard.readText();
             editor.value = editor.value.substring(0, start) + text + editor.value.substring(end);
-            // Optional: Move cursor to the end of the pasted text
             const newCursorPos = start + text.length;
             editor.selectionStart = editor.selectionEnd = newCursorPos;
         }
 
-        render();
+        onEditorInput();
     }
 
     init();
